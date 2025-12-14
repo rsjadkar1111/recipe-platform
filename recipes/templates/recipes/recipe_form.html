@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Recipe Platform{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0"><i class="bi bi-journal-plus me-2"></i>{{ title }}</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Recipe Title *</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                            <div class="text-danger small">{{ form.title.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Description *</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                            <div class="text-danger small">{{ form.description.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-medium">Prep Time (min) *</label>
+                                {{ form.prep_time }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-medium">Cooking Time (min) *</label>
+                                {{ form.cooking_time }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-medium">Servings *</label>
+                                {{ form.servings }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Difficulty *</label>
+                            {{ form.difficulty }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Ingredients *</label>
+                            {{ form.ingredients }}
+                            <small class="text-muted">Enter each ingredient on a new line</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Instructions *</label>
+                            {{ form.instructions }}
+                            <small class="text-muted">Enter step-by-step instructions</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Recipe Image</label>
+                            {{ form.image }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Categories</label>
+                            {{ form.categories }}
+                            <small class="text-muted">Hold Ctrl/Cmd to select multiple</small>
+                        </div>
+
+                        <hr>
+                        <h5 class="mb-3">Nutritional Information (Optional)</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <label class="form-label">Calories</label>
+                                {{ form.calories }}
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Protein (g)</label>
+                                {{ form.protein }}
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Carbs (g)</label>
+                                {{ form.carbs }}
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Fat (g)</label>
+                                {{ form.fat }}
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-1"></i>Save Recipe
+                            </button>
+                            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

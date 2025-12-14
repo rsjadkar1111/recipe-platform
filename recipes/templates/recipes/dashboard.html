@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}My Dashboard - Recipe Platform{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold"><i class="bi bi-speedometer2 me-2"></i>My Dashboard</h1>
+        <a href="{% url 'recipe_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Add New Recipe
+        </a>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-white-50">My Recipes</h6>
+                            <h2 class="mb-0">{{ user_recipes.count }}</h2>
+                        </div>
+                        <i class="bi bi-journal-richtext" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-white-50">Total Reviews</h6>
+                            <h2 class="mb-0">{{ user.reviews.count }}</h2>
+                        </div>
+                        <i class="bi bi-chat-quote" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-dark-50">Member Since</h6>
+                            <h5 class="mb-0">{{ user.date_joined|date:"M Y" }}</h5>
+                        </div>
+                        <i class="bi bi-person-badge" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-journal-text me-2"></i>My Recipes</h5>
+                </div>
+                <div class="card-body">
+                    {% if user_recipes %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Recipe</th>
+                                    <th>Difficulty</th>
+                                    <th>Rating</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for recipe in user_recipes %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'recipe_detail' recipe.pk %}" class="text-decoration-none fw-medium">
+                                            {{ recipe.title }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="badge difficulty-{{ recipe.difficulty }}">{{ recipe.get_difficulty_display }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="rating-stars">
+                                            {% with rating=recipe.average_rating %}
+                                            {{ rating }} <i class="bi bi-star-fill"></i>
+                                            {% endwith %}
+                                        </span>
+                                    </td>
+                                    <td class="text-muted small">{{ recipe.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'recipe_detail' recipe.pk %}" class="btn btn-outline-primary" title="View">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a href="{% url 'recipe_edit' recipe.pk %}" class="btn btn-outline-secondary" title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a href="{% url 'recipe_delete' recipe.pk %}" class="btn btn-outline-danger" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-journal-plus text-muted" style="font-size: 3rem;"></i>
+                        <p class="mt-3 text-muted">You haven't added any recipes yet.</p>
+                        <a href="{% url 'recipe_create' %}" class="btn btn-primary">Add Your First Recipe</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-fire me-2"></i>Recent Recipes</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_recipes %}
+                    <div class="list-group list-group-flush">
+                        {% for recipe in recent_recipes %}
+                        <a href="{% url 'recipe_detail' recipe.pk %}" class="list-group-item list-group-item-action border-0 px-0">
+                            <div class="d-flex align-items-center">
+                                {% if recipe.image %}
+                                <img src="{{ recipe.image.url }}" class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;" alt="">
+                                {% else %}
+                                <div class="bg-secondary rounded me-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-image text-white"></i>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <h6 class="mb-0">{{ recipe.title|truncatechars:25 }}</h6>
+                                    <small class="text-muted">by {{ recipe.author.username }}</small>
+                                </div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center mb-0">No recipes from others yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

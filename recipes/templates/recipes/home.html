@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Online Recipe Platform - Home{% endblock %}
+
+{% block content %}
+<section class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-3">Discover Delicious Recipes</h1>
+        <p class="lead mb-4">Share your culinary creations and explore dishes from around the world</p>
+        <form action="{% url 'recipe_list' %}" method="get" class="d-flex justify-content-center">
+            <div class="input-group" style="max-width: 500px;">
+                <input type="text" name="q" class="form-control form-control-lg" placeholder="Search for recipes...">
+                <button class="btn btn-light btn-lg" type="submit">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<div class="container">
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold"><i class="bi bi-star-fill text-warning me-2"></i>Featured Recipes</h2>
+            <a href="{% url 'recipe_list' %}" class="btn btn-outline-primary">View All</a>
+        </div>
+        
+        {% if featured_recipes %}
+        <div class="row g-4">
+            {% for recipe in featured_recipes %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card recipe-card h-100">
+                    {% if recipe.image %}
+                    <img src="{{ recipe.image.url }}" class="card-img-top" alt="{{ recipe.title }}">
+                    {% else %}
+                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="bi bi-camera text-white" style="font-size: 3rem;"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">{{ recipe.title }}</h5>
+                            <span class="badge badge-difficulty difficulty-{{ recipe.difficulty }}">{{ recipe.get_difficulty_display }}</span>
+                        </div>
+                        <p class="card-text text-muted small">{{ recipe.description|truncatechars:80 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="bi bi-clock me-1"></i>{{ recipe.total_time }} min
+                            </small>
+                            <div class="rating-stars">
+                                {% with rating=recipe.average_rating %}
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= rating %}
+                                    <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                    <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                {% endwith %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <a href="{% url 'recipe_detail' recipe.pk %}" class="btn btn-primary w-100">View Recipe</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-journal-x text-muted" style="font-size: 4rem;"></i>
+            <p class="mt-3 text-muted">No recipes yet. Be the first to share!</p>
+            {% if user.is_authenticated %}
+            <a href="{% url 'recipe_create' %}" class="btn btn-primary">Add Your First Recipe</a>
+            {% else %}
+            <a href="{% url 'register' %}" class="btn btn-primary">Sign Up to Add Recipes</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="mb-5">
+        <h2 class="fw-bold mb-4"><i class="bi bi-grid-fill text-primary me-2"></i>Browse by Cuisine</h2>
+        <div class="row g-3">
+            {% for category in categories %}
+            <div class="col-6 col-md-3">
+                <a href="{% url 'recipe_list' %}?cuisine={{ category.id }}" class="card text-decoration-none h-100">
+                    <div class="card-body text-center py-4">
+                        <i class="bi bi-globe2 text-primary mb-2" style="font-size: 2rem;"></i>
+                        <h6 class="card-title mb-0 text-dark">{{ category.name }}</h6>
+                    </div>
+                </a>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center text-muted">
+                <p>Categories will appear here once added by admin.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="bg-light rounded-4 p-4 p-md-5 mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h3 class="fw-bold">Share Your Recipes</h3>
+                <p class="text-muted mb-md-0">Join our community and share your favorite recipes with food lovers around the world.</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                {% if user.is_authenticated %}
+                <a href="{% url 'recipe_create' %}" class="btn btn-primary btn-lg">Add Recipe</a>
+                {% else %}
+                <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Get Started</a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
